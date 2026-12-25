@@ -9,8 +9,20 @@ https://docs.djangoproject.com/en/5.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
-
+import os
 from pathlib import Path
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,9 +37,16 @@ SECRET_KEY = 'django-insecure-sy(8kk@^wu!2gu$+=ne6%_loqgr_t-7jjl2=&(i--9gkv22885
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['.vercel.app']
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '.vercel.app',
+    '2026-rho-amber.vercel.app',
+]
 
-
+CSRF_TRUSTED_ORIGINS = [
+    'https://2026-rho-amber.vercel.app',
+]
 
 # Application definition
 
@@ -39,16 +58,74 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'app'
+
+
+
+ 
 ]
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "app.storage.VercelBlobStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "app.storage.VercelBlobStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+MEDIA_URL = "/media/"
+
+UNFOLD = {
+    "SITE_TITLE": "2026 Admin Dashboard",
+    "SITE_HEADER": "2026 Administration",
+    "SITE_SUBHEADER": "Management Portal",
+    "SITE_SYMBOL": "dashboard",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "DASHBOARD_CALLBACK": None,
+    "THEME": "dark",
+    "COLORS": {
+        "primary": {
+            "50": "239 246 255",
+            "100": "219 234 254",
+            "500": "59 130 246",
+            "600": "37 99 235",
+            "700": "29 78 216",
+        },
+    },
+}
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    'app.middleware.ShopKartSecurityMiddleware',
+
+    'app.middleware.TrackVisitMiddleware',
+
+    'app.middleware.UserTimezoneMiddleware',
+
+
 ]
 
 ROOT_URLCONF = 'host.urls'
@@ -56,7 +133,7 @@ ROOT_URLCONF = 'host.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates'],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -74,6 +151,16 @@ WSGI_APPLICATION = 'host.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
+
+
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+
+
+# ==================================
+# XAMPP MYSQL DATABASE CONFIGURATION
+# ==================================
 
 
 import os
@@ -96,7 +183,6 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-
 
 
 # Password validation
@@ -129,6 +215,65 @@ USE_I18N = True
 
 USE_TZ = True
 
+STATIC_URL = '/static/'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+
+STATIC_URL = 'static/'
+STATICFILES_DIRS =[             
+    os.path.join(BASE_DIR,'static')   # new add
+]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MIDEA_ROOT = BASE_DIR /'uploads'    # new add
+MEDIA_URL = '/media/'                # new add
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+
+MIDEA_ROOT = BASE_DIR /'uploads'    # new add
+MEDIA_URL = '/media/'                # new add
+
+CRISPY_TEMPLATE_PACK ='boostrap4'     # new add
+
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = 'abhit2001eravattoor@gmail.com'
+EMAIL_HOST_PASSWORD = 'amjmqgaysiazclxy'   # ← remove spaces
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
+
+
+
+# settings.py
+SESSION_COOKIE_AGE = 300  # 5 minutes
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# Avoid long-lived admin sessions
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG  # HTTPS in production
+CSRF_COOKIE_SECURE = not DEBUG
+
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
@@ -138,4 +283,4 @@ STATIC_URL = 'static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = 'django.db.models.BigA
